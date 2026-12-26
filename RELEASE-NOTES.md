@@ -2,6 +2,10 @@
 
 Sonic Frameworks Purpose powers the "Share" menus in SonicDE apps, offering the services and actions available for whatever you want to share.
 
+## Unreleased
+
+- "Copy to Clipboard" in Share menus now appears in your own language in every language SonicDE supports, and the Dutch wording is clearer.
+
 ## 6.31.0 (2026-10-20)
 
 No SonicDE-specific changes in this release; it brings the package up to date with upstream.
