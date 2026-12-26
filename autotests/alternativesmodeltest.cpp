@@ -52,10 +52,17 @@ void AlternativesModelTest::runJobTest()
 {
     Purpose::AlternativesModel model;
 
+    // Share a local file, so that the test doesn't depend on the network.
+    const QByteArray content = QByteArrayLiteral("shared content");
+    QFile source(m_tempDir.filePath(QStringLiteral("source")));
+    QVERIFY(source.open(QIODevice::WriteOnly));
+    QCOMPARE(source.write(content), content.size());
+    source.close();
+
     const QString tempfile = m_tempDir.path() + QStringLiteral("/purposetest");
     QFile::remove(tempfile);
-    QJsonObject input =
-        QJsonObject{{QStringLiteral("urls"), QJsonArray{QStringLiteral("http://kde.org")}}, {QStringLiteral("mimeType"), QStringLiteral("dummy/thing")}};
+    QJsonObject input = QJsonObject{{QStringLiteral("urls"), QJsonArray{QUrl::fromLocalFile(source.fileName()).url()}},
+        {QStringLiteral("mimeType"), QStringLiteral("dummy/thing")}};
     model.setInputData(input);
 
     model.setPluginType(QStringLiteral("Export"));
@@ -71,7 +78,11 @@ void AlternativesModelTest::runJobTest()
     QSignalSpy sOutput(job, &Purpose::Job::outputChanged);
     QVERIFY2(job->exec(), qPrintable(job->errorString()));
     QCOMPARE(sOutput.count(), 1);
-    QVERIFY(QFile::remove(tempfile));
+
+    QFile copy(tempfile);
+    QVERIFY(copy.open(QIODevice::ReadOnly));
+    QCOMPARE(copy.readAll(), content);
+    QVERIFY(copy.remove());
 }
 
 void AlternativesModelTest::bigBufferTest()

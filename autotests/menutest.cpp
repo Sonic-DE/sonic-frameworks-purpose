@@ -41,11 +41,18 @@ void MenuTest::runJobTest()
     Purpose::AlternativesModel *model = menu->model();
     model->setDisabledPlugins({});
 
+    // Share a local file, so that the test doesn't depend on the network.
+    const QByteArray content = QByteArrayLiteral("shared content");
+    QFile source(m_tempDir.filePath(QStringLiteral("source")));
+    QVERIFY(source.open(QIODevice::WriteOnly));
+    QCOMPARE(source.write(content), content.size());
+    source.close();
+
     const QString tempfile = m_tempDir.path() + QStringLiteral("/purposetest");
     QFile::remove(tempfile);
-    const QJsonObject input = QJsonObject{{QStringLiteral("urls"), QJsonArray{QStringLiteral("http://kde.org")}},
-                                          {QStringLiteral("mimeType"), QStringLiteral("dummy/thing")},
-                                          {QStringLiteral("destinationPath"), QUrl::fromLocalFile(tempfile).url()}};
+    const QJsonObject input = QJsonObject{{QStringLiteral("urls"), QJsonArray{QUrl::fromLocalFile(source.fileName()).url()}},
+        {QStringLiteral("mimeType"), QStringLiteral("dummy/thing")},
+        {QStringLiteral("destinationPath"), QUrl::fromLocalFile(tempfile).url()}};
     model->setInputData(input);
     model->setPluginType(QStringLiteral("Export"));
     menu->reload();
@@ -66,7 +73,11 @@ void MenuTest::runJobTest()
     QVERIFY(s.count() || s.wait());
     QCOMPARE(error, 0);
     QCOMPARE(output.count(), 1);
-    QVERIFY(QFile::remove(tempfile));
+
+    QFile copy(tempfile);
+    QVERIFY(copy.open(QIODevice::ReadOnly));
+    QCOMPARE(copy.readAll(), content);
+    QVERIFY(copy.remove());
 
     delete menu;
 }
