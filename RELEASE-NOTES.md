@@ -5,6 +5,7 @@ Sonic Frameworks Purpose powers the "Share" menus in SonicDE apps, offering the 
 ## Unreleased
 
 - Every entry in Share menus, from "Copy to Clipboard" to "Send via Bluetooth", now appears in your own language in every language SonicDE supports, and the Dutch wording for the clipboard is clearer.
+- In Slovak, the Share menu entry for Review Board now says that it uploads there.
 
 ## 6.31.0 (2026-10-20)
 
